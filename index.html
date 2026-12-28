@@ -91,6 +91,22 @@ input.valid{border-color:#1e9e57!important;box-shadow:0 0 0 4px rgba(30,158,87,.
 .app-card .btn{margin-top:10px;padding:8px 16px;font-size:13px}
 .app-card.highlight{border-color:var(--red);box-shadow:0 0 0 2px rgba(0,75,147,.35)}
 .app-card select{padding:10px 12px;font-size:14px;min-height:44px;margin-top:6px;text-align:left}
+/* Vị trí của tôi: bấm vào là bản đồ hiện ngay trong chính khung này,
+   chữ + nút ban đầu mất đi, không bung ra màn hình khác */
+.app-loc-map{position:relative;height:208px;border-radius:12px;overflow:hidden;background:#eaf2f9;border:1px solid var(--line)}
+.app-loc-map img{width:100%;height:100%;object-fit:cover}
+.app-loc-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:var(--red-dark);font-weight:700;font-size:14px;text-align:center;padding:16px}
+.app-loc-loading .pin-dot{width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:19px;animation:appLocPulse 1.1s ease-in-out infinite}
+@keyframes appLocPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+@media(prefers-reduced-motion:reduce){.app-loc-loading .pin-dot{animation:none}}
+.app-loc-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 3px 5px rgba(0,40,80,.4))}
+.app-loc-coords{margin:11px 0 0!important;font-size:15px!important;font-weight:800;color:var(--red-dark)!important;text-align:center;word-break:break-word}
+.app-loc-coords .acc{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.app-loc-send{display:flex;width:100%;padding:13px 16px;font-size:15px;margin-top:11px}
+.app-loc-send:disabled{opacity:.45;cursor:default;transform:none}
+.app-loc-note{margin:8px 0 0!important;font-size:12.5px!important;text-align:center}
+.app-loc-retry{display:block;margin:4px auto 0;background:none;border:0;color:var(--red);font-weight:700;font-size:13.5px;padding:8px 12px;min-height:38px}
+.app-loc-attr{display:block;margin-top:7px;font-size:10.5px;color:var(--muted);text-align:center}
 /* Tính phí nhanh trong App: cùng khung xanh như trên Web, xếp dọc vừa màn hình App */
 .app-back-btn{background:#fff;border:1.5px solid var(--line);color:var(--red);border-radius:10px;padding:8px 14px;font-weight:800;margin-bottom:11px}
 .app-calc{background:linear-gradient(120deg,#006b36,#00a651);color:#fff;border-radius:14px;padding:16px 14px}
@@ -1254,7 +1270,16 @@ body.has-cart .bv-web .call-fab{right:84px}
                 <select id="appConsultTopic" aria-label="Bạn cần tư vấn điều gì"></select>
                 <button class="btn btn-red" type="button" data-contact="app" style="display:flex;width:100%;padding:12px 18px;font-size:15px;margin-top:10px">☎ Gọi</button>
               </div>
-              <div class="app-card"><b>Vị trí của tôi</b><p>Điểm phục vụ Bảo Việt gần anh/chị nhất — Thu Thảo hướng dẫn đường đi và thủ tục.</p><button class="btn btn-blue" type="button" id="appLocationBtn" style="display:flex;width:100%">◎ Vị trí của tôi</button></div>
+              <div class="app-card" id="appLocationCard">
+                <div id="appLocationInitial"><b>Vị trí của tôi</b><p>Điểm phục vụ Bảo Việt gần anh/chị nhất — Thu Thảo hướng dẫn đường đi và thủ tục.</p><button class="btn btn-blue" type="button" id="appLocationBtn" style="display:flex;width:100%">◎ Vị trí của tôi</button></div>
+                <div id="appLocationResult" hidden>
+                  <div class="app-loc-map" id="appLocationMap" role="img" aria-label="Bản đồ vị trí của anh/chị"></div>
+                  <p class="app-loc-coords" id="appLocationCoords" aria-live="polite"></p>
+                  <button class="btn btn-green app-loc-send" type="button" id="appLocationSend" disabled>Gửi tọa độ qua Zalo</button>
+                  <p class="app-loc-note" id="appLocationNote">Bấm gửi tọa độ, qua Zalo anh/chị dán rồi bấm gửi cho Thu Thảo nhé.</p>
+                  <button class="app-loc-retry" type="button" id="appLocationRetry">◎ Định vị lại</button>
+                </div>
+              </div>
               <div class="app-card"><b>Tính phí nhanh</b><p>Xem phí tham khảo trong vài giây, ngay trong App.</p><button class="btn btn-blue" type="button" data-app-go="calc">Tính phí ngay</button></div>
             </div>
             <div class="app-page" data-page="me">
@@ -2343,23 +2368,119 @@ function showAppDetail(i,j){
     a.addEventListener('click',function(){showAppPage(a.getAttribute('data-app-go'));});
   });
 }
-/* Vị trí của tôi: mở trong App trước, bản đồ chỉ mở khi anh/chị bấm rõ nút đó */
+/* Vị trí của tôi: bấm vào là chữ + nút ban đầu mất đi, bản đồ hiện ngay
+   trong chính khung đó (không bung ra màn hình khác, không mở bản đồ ngoài).
+   Dấu định vị nằm ngay chỗ anh/chị đang đứng, tọa độ hiện dưới bản đồ,
+   rồi bấm Gửi tọa độ là chuyển qua Zalo của Thu Thảo. */
+var appLocCoords=null;
+function appLocLoadHelpers(){
+  if(window.MapHelpers)return Promise.resolve(true);
+  return new Promise(function(resolve){
+    var sc=document.createElement('script');
+    sc.src='data:application/javascript;base64,dmFyIE1hcEhlbHBlcnMgPSAoKCkgPT4gewogIHZhciBfX2RlZlByb3AgPSBPYmplY3QuZGVmaW5lUHJvcGVydHk7CiAgdmFyIF9fZ2V0T3duUHJvcERlc2MgPSBPYmplY3QuZ2V0T3duUHJvcGVydHlEZXNjcmlwdG9yOwogIHZhciBfX2dldE93blByb3BOYW1lcyA9IE9iamVjdC5nZXRPd25Qcm9wZXJ0eU5hbWVzOwogIHZhciBfX2hhc093blByb3AgPSBPYmplY3QucHJvdG90eXBlLmhhc093blByb3BlcnR5OwogIHZhciBfX2V4cG9ydCA9ICh0YXJnZXQsIGFsbCkgPT4gewogICAgZm9yICh2YXIgbmFtZSBpbiBhbGwpCiAgICAgIF9fZGVmUHJvcCh0YXJnZXQsIG5hbWUsIHsgZ2V0OiBhbGxbbmFtZV0sIGVudW1lcmFibGU6IHRydWUgfSk7CiAgfTsKICB2YXIgX19jb3B5UHJvcHMgPSAodG8sIGZyb20sIGV4Y2VwdCwgZGVzYykgPT4gewogICAgaWYgKGZyb20gJiYgdHlwZW9mIGZyb20gPT09ICJvYmplY3QiIHx8IHR5cGVvZiBmcm9tID09PSAiZnVuY3Rpb24iKSB7CiAgICAgIGZvciAobGV0IGtleSBvZiBfX2dldE93blByb3BOYW1lcyhmcm9tKSkKICAgICAgICBpZiAoIV9faGFzT3duUHJvcC5jYWxsKHRvLCBrZXkpICYmIGtleSAhPT0gZXhjZXB0KQogICAgICAgICAgX19kZWZQcm9wKHRvLCBrZXksIHsgZ2V0OiAoKSA9PiBmcm9tW2tleV0sIGVudW1lcmFibGU6ICEoZGVzYyA9IF9fZ2V0T3duUHJvcERlc2MoZnJvbSwga2V5KSkgfHwgZGVzYy5lbnVtZXJhYmxlIH0pOwogICAgfQogICAgcmV0dXJuIHRvOwogIH07CiAgdmFyIF9fdG9Db21tb25KUyA9IChtb2QpID0+IF9fY29weVByb3BzKF9fZGVmUHJvcCh7fSwgIl9fZXNNb2R1bGUiLCB7IHZhbHVlOiB0cnVlIH0pLCBtb2QpOwoKICAvLyAuLi9zY3JpcHRzL21hcF9oZWxwZXJzLm1qcwogIHZhciBtYXBfaGVscGVyc19leHBvcnRzID0ge307CiAgX19leHBvcnQobWFwX2hlbHBlcnNfZXhwb3J0cywgewogICAgYnVpbGRTdGF0aWNNYXBVcmw6ICgpID0+IGJ1aWxkU3RhdGljTWFwVXJsLAogICAgaGVhdG1hcE92ZXJsYXk6ICgpID0+IGhlYXRtYXBPdmVybGF5LAogICAgbWFwc0RpcmVjdGlvbnNVcmw6ICgpID0+IG1hcHNEaXJlY3Rpb25zVXJsLAogICAgbWFwc1NlYXJjaFVybDogKCkgPT4gbWFwc1NlYXJjaFVybCwKICAgIG1vdW50Q2hvcm9wbGV0aDogKCkgPT4gbW91bnRDaG9yb3BsZXRoLAogICAgbW91bnRNYXA6ICgpID0+IG1vdW50TWFwLAogICAgbW91bnRQbGFjZUxpc3RNYXA6ICgpID0+IG1vdW50UGxhY2VMaXN0TWFwCiAgfSk7CiAgdmFyIFNUQVRJQ19NQVBfQkFTRSA9ICJodHRwczovL2V4dGVybmFsLnh4LmZiY2RuLm5ldC9zdGF0aWNfbWFwLnBocCI7CiAgZnVuY3Rpb24gYnVpbGRTdGF0aWNNYXBVcmwob3B0cykgewogICAgY29uc3QgcGFyYW1zID0gbmV3IFVSTFNlYXJjaFBhcmFtcygpOwogICAgcGFyYW1zLnNldCgidiIsICIyMDY3Iik7CiAgICBwYXJhbXMuc2V0KCJjY2IiLCAiNC00Iik7CiAgICBwYXJhbXMuc2V0KCJjZW50ZXIiLCBgJHtvcHRzLmNlbnRlclswXX0sJHtvcHRzLmNlbnRlclsxXX1gKTsKICAgIHBhcmFtcy5zZXQoInpvb20iLCBTdHJpbmcob3B0cy56b29tKSk7CiAgICBwYXJhbXMuc2V0KCJzaXplIiwgYCR7b3B0cy53aWR0aCA/PyA0MDB9eCR7b3B0cy5oZWlnaHQgPz8gNDAwfWApOwogICAgaWYgKG9wdHMuc2NhbGUgIT0gbnVsbCkgcGFyYW1zLnNldCgic2NhbGUiLCBTdHJpbmcob3B0cy5zY2FsZSkpOwogICAgaWYgKG9wdHMuZm9ybWF0KSBwYXJhbXMuc2V0KCJmb3JtYXQiLCBvcHRzLmZvcm1hdCk7CiAgICBpZiAob3B0cy50aGVtZSkgcGFyYW1zLnNldCgidGhlbWUiLCBvcHRzLnRoZW1lKTsKICAgIGlmIChvcHRzLmxhbmd1YWdlKSBwYXJhbXMuc2V0KCJsYW5ndWFnZSIsIG9wdHMubGFuZ3VhZ2UpOwogICAgaWYgKG9wdHMucmVnaW9uKSBwYXJhbXMuc2V0KCJyZWdpb24iLCBvcHRzLnJlZ2lvbik7CiAgICBwYXJhbXMuc2V0KCJzaG93X2F0dHJpYnV0aW9uIiwgIjEiKTsKICAgIHBhcmFtcy5zZXQoIl9uY19jbGllbnRfY2FsbGVyIiwgIk11c2VfQXJ0aWZhY3QiKTsKICAgIHBhcmFtcy5zZXQoIl9uY19jbGllbnRfaWQiLCAiYXJ0aWZhY3Rfc3RhdGljIik7CiAgICBpZiAob3B0cy5tYXJrZXJzPy5sZW5ndGgpIHsKICAgICAgcGFyYW1zLnNldCgibWFya2VycyIsIG9wdHMubWFya2Vycy5tYXAoKG0pID0+IFsKICAgICAgICAuLi5tLnNjYWxlICYmIG0uc2NhbGUgIT09IDEgPyBbYHNjYWxlOiR7bS5zY2FsZX1gXSA6IFtdLAogICAgICAgIGAke20ucG9zaXRpb25bMF19LCR7bS5wb3NpdGlvblsxXX1gCiAgICAgIF0uam9pbigifCIpKS5qb2luKCJ8IikpOwogICAgfQogICAgcmV0dXJuIGAke1NUQVRJQ19NQVBfQkFTRX0/JHtwYXJhbXMudG9TdHJpbmcoKX1gOwogIH0KICBmdW5jdGlvbiBwbGFjZVF1ZXJ5KHBsYWNlKSB7CiAgICBjb25zdCBwYXJ0cyA9IFtdOwogICAgY29uc3QgYWxyZWFkeVNhaWQgPSAoaGF5c3RhY2ssIG5lZWRsZSkgPT4gewogICAgICBjb25zdCBlc2NhcGVkID0gbmVlZGxlLnJlcGxhY2UoL1suKis/XiR7fSgpfFtcXVxcXS9nLCAiXFwkJiIpOwogICAgICByZXR1cm4gbmV3IFJlZ0V4cChgKF58W15hLXowLTldKSR7ZXNjYXBlZH0oW15hLXowLTldfCQpYCwgImkiKS50ZXN0KGhheXN0YWNrKTsKICAgIH07CiAgICBmb3IgKGNvbnN0IHJhdyBvZiBbCiAgICAgIHBsYWNlLnZlbnVlIHx8IHBsYWNlLmxhYmVsLAogICAgICBwbGFjZS5hZGRyZXNzLAogICAgICBwbGFjZS5sb2NhbGl0eSwKICAgICAgcGxhY2UucmVnaW9uLAogICAgICBwbGFjZS5jb3VudHJ5CiAgICBdKSB7CiAgICAgIGNvbnN0IHZhbHVlID0gKHJhdyB8fCAiIikudHJpbSgpOwogICAgICBpZiAoIXZhbHVlKSBjb250aW51ZTsKICAgICAgaWYgKGFscmVhZHlTYWlkKHBhcnRzLmpvaW4oIiwgIiksIHZhbHVlKSkgY29udGludWU7CiAgICAgIHBhcnRzLnB1c2godmFsdWUpOwogICAgfQogICAgcmV0dXJuIHBhcnRzLmpvaW4oIiwgIik7CiAgfQogIGZ1bmN0aW9uIHBsYWNlVGFyZ2V0KHBsYWNlKSB7CiAgICBjb25zdCBuYW1lID0gKHBsYWNlLnZlbnVlIHx8IHBsYWNlLmxhYmVsIHx8ICIiKS50cmltKCk7CiAgICBjb25zdCBoYXNMb2NhdG9yID0gQm9vbGVhbigKICAgICAgcGxhY2UuYWRkcmVzcyAmJiBwbGFjZS5hZGRyZXNzLnRyaW0oKSB8fCBwbGFjZS5sb2NhbGl0eSAmJiBwbGFjZS5sb2NhbGl0eS50cmltKCkKICAgICk7CiAgICBpZiAobmFtZSAmJiBoYXNMb2NhdG9yKSByZXR1cm4gcGxhY2VRdWVyeShwbGFjZSk7CiAgICBpZiAodHlwZW9mIHBsYWNlLmxhdCA9PT0gIm51bWJlciIgJiYgdHlwZW9mIHBsYWNlLmxuZyA9PT0gIm51bWJlciIpIHsKICAgICAgcmV0dXJuIGAke3BsYWNlLmxhdH0sJHtwbGFjZS5sbmd9YDsKICAgIH0KICAgIHJldHVybiBwbGFjZVF1ZXJ5KHBsYWNlKTsKICB9CiAgZnVuY3Rpb24gaXNDb29yZGluYXRlUGFpcih2YWx1ZSkgewogICAgcmV0dXJuIC9eLT9cZCsoPzpcLlxkKyk/LC0/XGQrKD86XC5cZCspPyQvLnRlc3QodmFsdWUudHJpbSgpKTsKICB9CiAgZnVuY3Rpb24gZW5jb2RlTWFwc1ZhbHVlKHZhbHVlKSB7CiAgICBjb25zdCB0cmltbWVkID0gdmFsdWUudHJpbSgpOwogICAgaWYgKGlzQ29vcmRpbmF0ZVBhaXIodHJpbW1lZCkpIHJldHVybiB0cmltbWVkOwogICAgcmV0dXJuIGVuY29kZVVSSUNvbXBvbmVudCh0cmltbWVkKTsKICB9CiAgZnVuY3Rpb24gbWFwc1VybChiYXNlLCBwYXJhbXMpIHsKICAgIGNvbnN0IHF1ZXJ5ID0gT2JqZWN0LmVudHJpZXMocGFyYW1zKS5maWx0ZXIoKGVudHJ5KSA9PiBCb29sZWFuKGVudHJ5WzFdKSkubWFwKChba2V5LCB2YWx1ZV0pID0+IGAke2VuY29kZVVSSUNvbXBvbmVudChrZXkpfT0ke2VuY29kZU1hcHNWYWx1ZSh2YWx1ZSl9YCkuam9pbigiJiIpOwogICAgcmV0dXJuIGAke2Jhc2V9PyR7cXVlcnl9YDsKICB9CiAgZnVuY3Rpb24gbWFwc1NlYXJjaFVybChwbGFjZSkgewogICAgY29uc3QgcXVlcnkgPSBwbGFjZVRhcmdldChwbGFjZSk7CiAgICBpZiAoIXF1ZXJ5KSByZXR1cm4gbnVsbDsKICAgIHJldHVybiBtYXBzVXJsKCJodHRwczovL3d3dy5nb29nbGUuY29tL21hcHMvc2VhcmNoLyIsIHsKICAgICAgYXBpOiAiMSIsCiAgICAgIHF1ZXJ5CiAgICB9KTsKICB9CiAgZnVuY3Rpb24gbWFwc0RpcmVjdGlvbnNVcmwoZGVzdGluYXRpb24sIG9wdGlvbnMgPSB7fSkgewogICAgY29uc3QgZGVzdGluYXRpb25WYWx1ZSA9IHBsYWNlVGFyZ2V0KGRlc3RpbmF0aW9uKTsKICAgIGlmICghZGVzdGluYXRpb25WYWx1ZSkgcmV0dXJuIG51bGw7CiAgICByZXR1cm4gbWFwc1VybCgiaHR0cHM6Ly93d3cuZ29vZ2xlLmNvbS9tYXBzL2Rpci8iLCB7CiAgICAgIGFwaTogIjEiLAogICAgICBkZXN0aW5hdGlvbjogZGVzdGluYXRpb25WYWx1ZSwKICAgICAgb3JpZ2luOiBvcHRpb25zLm9yaWdpbiA/IGAke29wdGlvbnMub3JpZ2luLmxhdH0sJHtvcHRpb25zLm9yaWdpbi5sbmd9YCA6IHZvaWQgMCwKICAgICAgdHJhdmVsbW9kZTogb3B0aW9ucy50cmF2ZWxtb2RlCiAgICB9KTsKICB9CiAgZnVuY3Rpb24gbW91bnRNYXAoY29udGFpbmVyLCBvcHRpb25zLCBvblVuYXZhaWxhYmxlKSB7CiAgICBjb25zdCB7IHN1cHBvcnRlZCB9ID0gZ2xvYmFsVGhpcy5IYXRjaE1hcHMuaXNNZXRhTWFwU3VwcG9ydGVkKCk7CiAgICBpZiAoIXN1cHBvcnRlZCkgewogICAgICBvblVuYXZhaWxhYmxlKCk7CiAgICAgIHJldHVybiBudWxsOwogICAgfQogICAgcmV0dXJuIGdsb2JhbFRoaXMuSGF0Y2hNYXBzLm1vdW50TWFwKGNvbnRhaW5lciwgewogICAgICAuLi5vcHRpb25zLAogICAgICBjbGllbnRJZDogImFydGlmYWN0X3dlYiIsCiAgICAgIG9uRmF0YWxFcnJvcjogb25VbmF2YWlsYWJsZQogICAgfSk7CiAgfQogIGZ1bmN0aW9uIG1vdW50UGxhY2VMaXN0TWFwKGNvbnRhaW5lciwgb3B0aW9ucywgb25VbmF2YWlsYWJsZSkgewogICAgY29uc3QgeyByb3dzLCBzZWxlY3RlZENsYXNzID0gIm1hcC1zZWxlY3RlZCIsIC4uLm1hcE9wdGlvbnMgfSA9IG9wdGlvbnM7CiAgICBjb25zdCBoaWdobGlnaHQgPSAoaW5kZXgsIHNjcm9sbCkgPT4gewogICAgICByb3dzLmZvckVhY2goKHJvdywgaSkgPT4gcm93LmNsYXNzTGlzdC50b2dnbGUoc2VsZWN0ZWRDbGFzcywgaSA9PT0gaW5kZXgpKTsKICAgICAgaWYgKHNjcm9sbCAmJiBpbmRleCAhPT0gbnVsbCkgewogICAgICAgIHJvd3NbaW5kZXhdLnNjcm9sbEludG9WaWV3KHsgYmxvY2s6ICJuZWFyZXN0IiB9KTsKICAgICAgfQogICAgfTsKICAgIGNvbnN0IG1hcCA9IG1vdW50TWFwKGNvbnRhaW5lciwgewogICAgICAuLi5tYXBPcHRpb25zLAogICAgICBtYXJrZXI6IChfcGxhY2UsIGluZGV4LCBzZWxlY3RlZCkgPT4gYDxkaXYgY2xhc3M9InBpbiR7c2VsZWN0ZWQgPyAiIHBpbi0tb24iIDogIiJ9Ij4ke2luZGV4ICsgMX08L2Rpdj5gLAogICAgICBvblNlbGVjdFBsYWNlOiAoaW5kZXgpID0+IGhpZ2hsaWdodChpbmRleCwgdHJ1ZSkKICAgIH0sIG9uVW5hdmFpbGFibGUpOwogICAgaWYgKG1hcCA9PT0gbnVsbCkgcmV0dXJuIG51bGw7CiAgICByb3dzLmZvckVhY2goKHJvdywgaW5kZXgpID0+IHsKICAgICAgcm93LmFkZEV2ZW50TGlzdGVuZXIoImNsaWNrIiwgKCkgPT4gewogICAgICAgIG1hcC5zZWxlY3RQbGFjZShpbmRleCk7CiAgICAgICAgaGlnaGxpZ2h0KGluZGV4LCBmYWxzZSk7CiAgICAgIH0pOwogICAgfSk7CiAgICByZXR1cm4gbWFwOwogIH0KICBmdW5jdGlvbiBoZWF0bWFwT3ZlcmxheShpZCwgZGF0YSwgY29sb3JTdG9wcywgcmFkaXVzID0gMjApIHsKICAgIHJldHVybiB7CiAgICAgIGlkLAogICAgICBkYXRhLAogICAgICBsYXllcnM6IFt7CiAgICAgICAgaWQ6IGAke2lkfS1kZW5zaXR5YCwKICAgICAgICB0eXBlOiAiaGVhdG1hcCIsCiAgICAgICAgc291cmNlOiBpZCwKICAgICAgICBwYWludDogewogICAgICAgICAgImhlYXRtYXAtcmFkaXVzIjogcmFkaXVzLAogICAgICAgICAgImhlYXRtYXAtY29sb3IiOiBbImludGVycG9sYXRlIiwgWyJsaW5lYXIiXSwgWyJoZWF0bWFwLWRlbnNpdHkiXSwgLi4uY29sb3JTdG9wc10KICAgICAgICB9CiAgICAgIH1dCiAgICB9OwogIH0KICBhc3luYyBmdW5jdGlvbiBtb3VudENob3JvcGxldGgoY29udGFpbmVyLCBvcHRpb25zLCBvblVuYXZhaWxhYmxlKSB7CiAgICBjb25zdCB7CiAgICAgIGJvdW5kYXJ5VXJsLAogICAgICByb3dzLAogICAgICBmZWF0dXJlS2V5LAogICAgICByb3dLZXksCiAgICAgIHZhbHVlS2V5LAogICAgICBjb2xvclN0b3BzLAogICAgICBvdXRsaW5lQ29sb3IsCiAgICAgIG1pc3NpbmdMYWJlbCA9ICJubyBkYXRhIiwKICAgICAgdG9vbHRpcCwKICAgICAgLi4ubWFwT3B0aW9ucwogICAgfSA9IG9wdGlvbnM7CiAgICBjb25zdCB7IHN1cHBvcnRlZCB9ID0gZ2xvYmFsVGhpcy5IYXRjaE1hcHMuaXNNZXRhTWFwU3VwcG9ydGVkKCk7CiAgICBpZiAoIXN1cHBvcnRlZCkgewogICAgICBvblVuYXZhaWxhYmxlKCk7CiAgICAgIHJldHVybiBudWxsOwogICAgfQogICAgbGV0IGdlb21ldHJ5OwogICAgdHJ5IHsKICAgICAgY29uc3QgcmVzcG9uc2UgPSBhd2FpdCBmZXRjaChib3VuZGFyeVVybCk7CiAgICAgIGlmICghcmVzcG9uc2Uub2spIHRocm93IG5ldyBFcnJvcihgQm91bmRhcnkgZmV0Y2ggZmFpbGVkOiAke3Jlc3BvbnNlLnN0YXR1c31gKTsKICAgICAgZ2VvbWV0cnkgPSBhd2FpdCByZXNwb25zZS5qc29uKCk7CiAgICB9IGNhdGNoIHsKICAgICAgb25VbmF2YWlsYWJsZSgpOwogICAgICByZXR1cm4gbnVsbDsKICAgIH0KICAgIGNvbnN0IHZhbHVlcyA9IG5ldyBNYXAocm93cy5tYXAoKHJvdykgPT4gW3Jvd1tyb3dLZXldLCByb3dbdmFsdWVLZXldXSkpOwogICAgZm9yIChjb25zdCBmZWF0dXJlIG9mIGdlb21ldHJ5LmZlYXR1cmVzKSB7CiAgICAgIGZlYXR1cmUucHJvcGVydGllcy52YWx1ZSA9IHZhbHVlcy5nZXQoZmVhdHVyZS5wcm9wZXJ0aWVzW2ZlYXR1cmVLZXldKSA/PyBudWxsOwogICAgfQogICAgcmV0dXJuIG1vdW50TWFwKGNvbnRhaW5lciwgewogICAgICAuLi5tYXBPcHRpb25zLAogICAgICBiYXNlU3R5bGU6ICJncmF5c2NhbGUiLAogICAgICB0b29sdGlwOiB0b29sdGlwID8/ICgoZmVhdHVyZSkgPT4gYCR7ZmVhdHVyZS5wcm9wZXJ0aWVzLm5hbWV9OiAke2ZlYXR1cmUucHJvcGVydGllcy52YWx1ZSA/PyBtaXNzaW5nTGFiZWx9YCksCiAgICAgIG92ZXJsYXlzOiBbewogICAgICAgIGlkOiAicmVnaW9ucyIsCiAgICAgICAgZGF0YTogZ2VvbWV0cnksCiAgICAgICAgbGF5ZXJzOiBbCiAgICAgICAgICB7CiAgICAgICAgICAgIGlkOiAicmVnaW9ucy1maWxsIiwKICAgICAgICAgICAgdHlwZTogImZpbGwiLAogICAgICAgICAgICBzb3VyY2U6ICJyZWdpb25zIiwKICAgICAgICAgICAgZmlsdGVyOiBbIiE9IiwgWyJnZXQiLCAidmFsdWUiXSwgbnVsbF0sCiAgICAgICAgICAgIHBhaW50OiB7CiAgICAgICAgICAgICAgImZpbGwtY29sb3IiOiBbImludGVycG9sYXRlIiwgWyJsaW5lYXIiXSwgWyJnZXQiLCAidmFsdWUiXSwgLi4uY29sb3JTdG9wc10sCiAgICAgICAgICAgICAgImZpbGwtb3BhY2l0eSI6IDAuNDUKICAgICAgICAgICAgfQogICAgICAgICAgfSwKICAgICAgICAgIHsKICAgICAgICAgICAgaWQ6ICJyZWdpb25zLW91dGxpbmUiLAogICAgICAgICAgICB0eXBlOiAibGluZSIsCiAgICAgICAgICAgIHNvdXJjZTogInJlZ2lvbnMiLAogICAgICAgICAgICBwYWludDogeyAibGluZS1jb2xvciI6IG91dGxpbmVDb2xvciwgImxpbmUtd2lkdGgiOiAxIH0KICAgICAgICAgIH0KICAgICAgICBdCiAgICAgIH1dCiAgICB9LCBvblVuYXZhaWxhYmxlKTsKICB9CiAgcmV0dXJuIF9fdG9Db21tb25KUyhtYXBfaGVscGVyc19leHBvcnRzKTsKfSkoKTsK';
+    sc.onload=function(){resolve(!!window.MapHelpers);};
+    sc.onerror=function(){resolve(false);};
+    document.head.appendChild(sc);
+  });
+}
+function appLocPinSvg(){
+  return '<svg class="app-loc-pin" width="40" height="48" viewBox="0 0 40 48" aria-hidden="true">'
+    +'<path d="M20 47C20 47 3 30.5 3 17.5A17 17 0 1 1 37 17.5C37 30.5 20 47 20 47Z" fill="#d92323" stroke="#fff" stroke-width="2.5"/>'
+    +'<circle cx="20" cy="17.5" r="7" fill="#fff"/></svg>';
+}
+function appLocShowLoading(){
+  document.getElementById('appLocationInitial').hidden=true;
+  document.getElementById('appLocationResult').hidden=false;
+  document.getElementById('appLocationMap').innerHTML=
+    '<div class="app-loc-loading"><span class="pin-dot">◎</span>Đang định vị vị trí của anh/chị…</div>';
+  document.getElementById('appLocationCoords').textContent='';
+  document.getElementById('appLocationSend').disabled=true;
+  document.getElementById('appLocationNote').textContent='Bấm gửi tọa độ, qua Zalo anh/chị dán rồi bấm gửi cho Thu Thảo nhé.';
+}
+function appLocShowError(msg){
+  appLocCoords=null;
+  document.getElementById('appLocationMap').innerHTML=
+    '<div class="app-loc-loading"><span class="pin-dot">◎</span>'+msg+'</div>';
+  document.getElementById('appLocationCoords').textContent='';
+  document.getElementById('appLocationSend').disabled=true;
+}
+function appLocShowMap(lat,lng,accuracy){
+  appLocCoords={lat:lat,lng:lng};
+  var coordsEl=document.getElementById('appLocationCoords');
+  coordsEl.innerHTML='◎ Tọa độ: '+lat.toFixed(6)+', '+lng.toFixed(6)
+    +(accuracy&&isFinite(accuracy)?'<span class="acc">Sai số khoảng '+Math.round(accuracy)+' m</span>':'');
+  document.getElementById('appLocationSend').disabled=false;
+  var mapEl=document.getElementById('appLocationMap');
+  appLocLoadHelpers().then(function(ok){
+    if(!appLocCoords||appLocCoords.lat!==lat||appLocCoords.lng!==lng)return;
+    if(!ok||!window.MapHelpers.buildStaticMapUrl){
+      mapEl.innerHTML='<div class="app-loc-loading">Vị trí của anh/chị</div>'+appLocPinSvg();
+      return;
+    }
+    var url=window.MapHelpers.buildStaticMapUrl({
+      center:[lat,lng],zoom:16,width:520,height:464,scale:2,language:'vi',
+      markers:[{position:[lat,lng],scale:2}]
+    });
+    mapEl.innerHTML='<img src="'+url+'" alt="Bản đồ vị trí của anh/chị tại tọa độ '+lat.toFixed(6)+', '+lng.toFixed(6)+'">'
+      +appLocPinSvg();
+    var attr=document.createElement('a');
+    attr.className='app-loc-attr';
+    attr.href='https://www.facebook.com/maps/attribution_terms';
+    attr.target='_blank';attr.rel='noopener';
+    attr.textContent='© OpenStreetMap contributors, Map Data Legal Notices';
+    var oldAttr=document.getElementById('appLocationAttr');
+    if(oldAttr)oldAttr.remove();
+    attr.id='appLocationAttr';
+    mapEl.parentNode.insertBefore(attr,coordsEl);
+  });
+}
 function showAppLocation(){
-  if(currentAppPage!=='detail')detailReturnPage=currentAppPage;
   closeAppMenu();
-  document.getElementById('appDetail').innerHTML=
-    '<div class="app-detail"><div class="app-detail-in">'
-    +'<p class="grp">Bảo Việt Thu Thảo</p><h3>Vị trí của tôi</h3>'
-    +'<p>Điểm phục vụ Bảo Việt gần anh/chị nhất — Thu Thảo hướng dẫn đường đi và thủ tục. Anh/chị gọi Thu Thảo để được chỉ đúng điểm gần nhất, hoặc bấm nút bản đồ bên dưới khi muốn xem đường đi.</p>'
-    +'<div class="acts">'
-    +'<a class="btn btn-green" href="tel:0949410676">☎ Gọi Thu Thảo 0949 410 676</a>'
-    +'<button class="btn btn-ghost" type="button" id="appLocConsult">Tư vấn trong App</button>'
-    +'<a class="btn btn-blue" href="https://www.google.com/maps/search/?api=1&query=B%E1%BA%A3o%20Vi%E1%BB%87t" target="_blank" rel="noopener">◎ Mở bản đồ chỉ đường</a>'
-    +'</div></div></div>';
-  showAppPage('detail');
-  document.getElementById('appLocConsult').addEventListener('click',function(){showAppPage('consult');});
+  appLocShowLoading();
+  if(!navigator.geolocation){
+    appLocShowError('Máy của anh/chị chưa hỗ trợ định vị. Anh/chị gọi Thu Thảo 0949 410 676 để được hướng dẫn nhé.');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(function(pos){
+    appLocShowMap(pos.coords.latitude,pos.coords.longitude,pos.coords.accuracy);
+  },function(err){
+    if(err&&err.code===1)appLocShowError('Anh/chị chưa cho phép định vị. Anh/chị bấm cho phép vị trí rồi bấm Định vị lại giúp Thu Thảo nhé.');
+    else appLocShowError('Chưa lấy được vị trí của anh/chị. Anh/chị bấm Định vị lại giúp Thu Thảo nhé.');
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 }
 document.getElementById('appLocationBtn').addEventListener('click',showAppLocation);
+document.getElementById('appLocationRetry').addEventListener('click',showAppLocation);
+/* Gửi tọa độ: sao chép sẵn tọa độ + link bản đồ rồi mở Zalo của Thu Thảo,
+   qua Zalo anh/chị chỉ dán rồi bấm gửi (zalo.me không điền sẵn được nội dung). */
+document.getElementById('appLocationSend').addEventListener('click',function(){
+  if(!appLocCoords)return;
+  var lat=appLocCoords.lat,lng=appLocCoords.lng;
+  var mapUrl=(window.MapHelpers&&window.MapHelpers.mapsSearchUrl)
+    ?window.MapHelpers.mapsSearchUrl({label:'Vị trí của tôi',lat:lat,lng:lng})
+    :'https://www.google.com/maps/search/?api=1&query='+lat+','+lng;
+  var text='Chào Thu Thảo, đây là vị trí của tôi:\n'
+    +'Tọa độ: '+lat.toFixed(6)+', '+lng.toFixed(6)+'\n'
+    +'Bản đồ: '+mapUrl+'\n'
+    +'Nhờ Thu Thảo hướng dẫn điểm phục vụ Bảo Việt gần nhất giúp tôi.';
+  var copied=false;
+  try{
+    var ta=document.createElement('textarea');
+    ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.select();ta.setSelectionRange(0,text.length);
+    copied=document.execCommand('copy');
+    document.body.removeChild(ta);
+  }catch(e){}
+  if(!copied&&navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).catch(function(){});
+  }
+  var btn=document.getElementById('appLocationSend');
+  btn.textContent='Đang mở Zalo của Thu Thảo…';
+  document.getElementById('appLocationNote').textContent='Đã sao chép tọa độ — qua Zalo anh/chị dán rồi bấm gửi cho Thu Thảo nhé.';
+  setTimeout(function(){btn.textContent='Gửi tọa độ qua Zalo';},2500);
+  window.open('https://zalo.me/0949410676','_blank','noopener');
+});
 document.getElementById('appDetailBack').addEventListener('click',function(){
   showAppPage(detailReturnPage||'products');
 });
