@@ -105,21 +105,19 @@ input.valid{border-color:#1e9e57!important;box-shadow:0 0 0 4px rgba(30,158,87,.
 .app-nav button.on{color:var(--red)}
 .app-nav svg{width:23px;height:23px}
 
-/* ===== Separate App: side tab follows scroll, opens overlay ===== */
-.app-fab{position:fixed;right:0;top:36%;z-index:95;background:var(--red);color:#fff;border:0;border-radius:12px 0 0 12px;padding:14px 9px;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 12px 30px rgba(0,51,102,.38);font-weight:800;font-size:13px}
-.app-fab span{writing-mode:vertical-rl;letter-spacing:1px}
-.app-fab:hover{background:var(--red-dark)}
-.app-overlay{position:fixed;inset:0;z-index:200;background:rgba(16,22,28,.72);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:14px}
+/* ===== Separate App overlay (điện thoại tự vào App; trên Web bấm nút dọc
+   "App Thu Thảo" bên phải, ngay trên nút trượt lên, để chuyển sang App) ===== */
+/* Mở App: nền sau khung App đặc, rõ — không phủ mờ, không thấy trang Web mờ phía sau */
+.app-overlay{position:fixed;inset:0;z-index:200;background:#dbe9f5;display:flex;align-items:center;justify-content:center;padding:14px}
 .app-overlay[hidden]{display:none}
 .app-overlay .phone{width:340px;max-width:94vw;border-radius:24px}
 .app-overlay .screen{border-radius:18px;height:min(640px,calc(100dvh - 52px))}
-.app-close{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;width:44px;height:44px;border:0;border-radius:10px;background:#fff;color:var(--red);font-size:19px;font-weight:800;box-shadow:0 8px 22px rgba(0,0,0,.3);z-index:2}
-.app-close:hover{background:var(--red);color:#fff}
+/* Không có nút ✕ góc phải trên: muốn về Web thì bấm nút Web ở thanh dưới trong App */
 body.app-open{overflow:hidden}
-@media(max-width:480px){.app-fab{top:auto;bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:11px 7px;font-size:12px}}
+
 
 /* Một nút Gọi: bấm vào hỏi Gọi hay Zalo */
-.contact-overlay{position:fixed;inset:0;z-index:300;background:rgba(16,22,28,.62);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px}
+.contact-overlay{position:fixed;inset:0;z-index:300;background:#dbe9f5;display:flex;align-items:center;justify-content:center;padding:18px}
 .contact-overlay[hidden]{display:none}
 .contact-box{background:#fff;border-radius:14px;padding:24px 22px;width:360px;max-width:100%;box-shadow:0 26px 60px rgba(0,0,0,.35);text-align:center}
 .contact-box h3{font-family:var(--display);font-weight:700;font-size:23px;margin:0 0 5px;color:#003366}
@@ -175,7 +173,7 @@ body.app-open{overflow:hidden}
 .internal.in-app .chot-item .ci-main{flex-basis:calc(100% - 66px)}
 .internal.in-app .chot-item .qty{margin-left:66px}
 .internal.in-app .field input,.internal.in-app .field textarea{font-size:16px}
-.internal-bar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:3px solid var(--red)}
+.internal-bar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:3px solid var(--red)}
 .internal-bar .wrap{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px}
 .internal-back{background:#fff;border:2px solid var(--red);color:var(--red);border-radius:10px;padding:8px 16px;font-weight:800;white-space:nowrap}
 .internal-back:hover{background:var(--red);color:#fff}
@@ -250,7 +248,7 @@ body.app-open{overflow:hidden}
 /* ===== Quản lý nội bộ  (đăng nhập trước, khách hàng, hiệu quả bán hàng) =====
    Màu theo thương hiệu Bảo Việt: xanh dương #004b93 chủ đạo, vàng #c9a227,
    xanh lá #00a651 — như logo và đầu trang/App. Vàng chỉ còn ở cảnh báo sắp hạn. */
-.im-overlay{--brand:#004b93;--brand-dark:#003366;--deep:#00264d;--pink:#c9a227;--green:#00a651;--green-dark:#007a3d;--green-soft:#eafaf1;--ink:#22262a;--muted:#5d666e;--line:#d7e3ee;--bg:#f2f6fa;--radius:14px;--shadow:0 10px 30px rgba(0,51,102,.12);position:fixed;inset:0;z-index:250;background:rgba(0,26,51,.62);display:none}
+.im-overlay{--brand:#004b93;--brand-dark:#003366;--deep:#00264d;--pink:#c9a227;--green:#00a651;--green-dark:#007a3d;--green-soft:#eafaf1;--ink:#22262a;--muted:#5d666e;--line:#d7e3ee;--bg:#f2f6fa;--radius:14px;--shadow:0 10px 30px rgba(0,51,102,.12);position:fixed;inset:0;z-index:250;background:#e8f1f8;display:none}
 .im-overlay.open{display:block}
 .im-panel{position:absolute;inset:0;background:linear-gradient(180deg,#d9e8f5 0%,#fdf6e0 22%,#f4f8fc 55%,#e8f1f8 100%);overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 .im-head{position:sticky;top:0;z-index:2;background:linear-gradient(100deg,var(--deep),var(--brand-dark) 60%,var(--brand));color:#fff;padding:14px 0}
@@ -575,7 +573,7 @@ body.app-open{overflow:hidden}
 .bv-web .topbar a{color:#fff;font-weight:600}
 .bv-web .topbar .sep{opacity:.45}
 .bv-web .topbar b{color:#ffd75e}
-.bv-web header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.97);box-shadow:0 2px 14px rgba(0,59,110,.10)}
+.bv-web header{position:sticky;top:0;z-index:50;background:#fff;box-shadow:0 2px 14px rgba(0,59,110,.10)}
 .bv-web .header-in{display:flex;align-items:center;gap:14px;padding:10px 0}
 .bv-web .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .bv-web .brand-mark{width:52px;height:52px;flex:0 0 52px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #fff,0 0 0 4.5px var(--gold2)}
@@ -726,9 +724,28 @@ body.app-open{overflow:hidden}
 .bv-web .foot-bottom{border-top:1px solid rgba(255,255,255,.18);margin-top:34px;padding-top:18px;text-align:center;font-size:13.5px;color:#9fc3e2}
 .bv-web .foot-bottom a{color:#ffd75e;font-weight:700}
 .bv-web .call-fab{position:fixed;right:14px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:60;background:linear-gradient(180deg,#d9a914,var(--gold));color:#fff;font-weight:800;font-size:14.5px;padding:11px 17px;border-radius:12px;box-shadow:0 10px 24px rgba(0,40,80,.35);display:inline-flex;gap:8px;align-items:center;min-height:44px}
-.bv-web .scroll-nav{position:fixed;right:14px;top:min(58%,calc(100dvh - 124px));z-index:210;display:grid;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+/* Cụm nút bên phải, một hàng dọc thẳng nhau: trên cùng là nút dọc
+   "App Thu Thảo" để chuyển sang App, ngay dưới là hai nút lên/xuống
+   thu gọn vừa một ngón tay. Cả cụm đưa hẳn ra ngoài mép phải, cách
+   biên phải 12px, hiện trọn cả nút để bấm, bo tròn đủ 4 góc, không
+   còn bị cắt sâu vào biên như trước. Cụm này chỉ ở trên trang Web:
+   mở App thì ẩn hẳn cả cụm — ngoài khung App không còn hai nút
+   lên/xuống nữa; về Web thì hiện lại nguyên như cũ. Riêng Chốt gói /
+   Quản lý nội bộ mở từ Web thì chỉ ẩn nút App, ↑↓ vẫn còn để cuộn. */
+.bv-web .scroll-nav{position:fixed;right:12px;top:44%;z-index:260;display:grid;gap:6px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.bv-web .app-switch-btn{width:42px;min-height:0;padding:13px 0;border:2px solid var(--gold2);border-radius:12px;background:linear-gradient(180deg,#0a74c4,var(--navy));color:#fff;box-shadow:0 10px 24px rgba(0,40,80,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+.bv-web .app-switch-btn svg{width:20px;height:20px;flex:0 0 auto;color:#ffd75e}
+.bv-web .app-switch-btn span{writing-mode:vertical-rl;white-space:nowrap;font-size:14.5px;font-weight:800;letter-spacing:.4px;line-height:1}
+.bv-web .app-switch-btn:hover{filter:brightness(1.12)}
+.bv-web .app-switch-btn:focus-visible{outline:3px solid #ffd75e;outline-offset:2px}
+.bv-web .scroll-nav.dragging .app-switch-btn{cursor:grabbing;filter:brightness(1.15)}
+body.app-open .bv-web .app-switch-btn{display:none}
+/* Đang xem App: bỏ hẳn hai nút lên/xuống nằm ngoài khung App */
+body.app-view .bv-web .scroll-nav{display:none}
+.bv-web .scroll-nav.docking{transition:left .25s ease,top .25s ease}
+@media (prefers-reduced-motion:reduce){.bv-web .scroll-nav.docking{transition:none}}
 .bv-web .scroll-nav.dragging{cursor:grabbing}
-.bv-web .scroll-btn{width:44px;height:44px;min-height:44px;padding:0;border:2px solid var(--gold2);border-radius:12px;background:linear-gradient(180deg,#0a74c4,var(--navy));color:#ffd75e;font-size:21px;font-weight:900;line-height:1;cursor:grab;box-shadow:0 10px 24px rgba(0,40,80,.35);display:grid;place-items:center}
+.bv-web .scroll-btn{width:42px;height:42px;min-height:42px;padding:0;border:2px solid var(--gold2);border-radius:12px;background:linear-gradient(180deg,#0a74c4,var(--navy));color:#ffd75e;font-size:19px;font-weight:900;line-height:1;cursor:grab;box-shadow:0 10px 24px rgba(0,40,80,.35);display:grid;place-items:center}
 .bv-web .scroll-nav.dragging .scroll-btn{cursor:grabbing;filter:brightness(1.15)}
 .bv-web .scroll-btn:hover{filter:brightness(1.12)}
 .bv-web .scroll-btn:focus-visible{outline:3px solid #ffd75e;outline-offset:2px}
@@ -777,8 +794,8 @@ body.app-open{overflow:hidden}
 .bv-web .hero-cta{gap:8px}
 .bv-web .hero-cta .btn{font-size:13.5px;padding:8px 13px;min-height:38px;border-radius:10px}
 .bv-web .call-fab{font-size:13px;padding:8px 12px;min-height:38px;right:10px}
-.bv-web .scroll-nav{right:10px;top:min(56%,calc(100dvh - 112px))}
-.bv-web .scroll-btn{width:40px;height:40px;min-height:40px;font-size:19px}
+.bv-web .scroll-nav{right:10px}
+.bv-web .scroll-btn{width:42px;height:42px;min-height:42px;font-size:19px}
 .bv-web footer{padding-bottom:78px}}
 @media (max-width:860px){.bv-web .product-menu{grid-template-columns:1fr;gap:14px}
 .bv-web .cat-list{position:static;grid-template-columns:1fr 1fr;gap:8px}
@@ -826,7 +843,7 @@ body.has-cart .bv-web .call-fab{right:84px}
 .burger{width:38px;height:38px}
 .app-card-row{display:flex;gap:8px;flex-wrap:nowrap}
 .app-card-row .btn{flex:1 1 0;min-width:0;margin-top:10px;border-radius:10px;padding:11px 10px;min-height:44px;text-align:center}
-@media(max-width:480px){.app-fab{bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+
 
 </style>
 </head>
@@ -1198,7 +1215,8 @@ body.has-cart .bv-web .call-fab{right:84px}
     </div>
   </div>
 </footer>
-<div class="scroll-nav" id="scrollNav" role="group" aria-label="Nút lên xuống — kéo để dời vị trí">
+<div class="scroll-nav" id="scrollNav" role="group" aria-label="Nút chuyển sang App và nút lên xuống — kéo để dời vị trí">
+<button class="app-switch-btn" id="appSwitchBtn" type="button" aria-label="Chuyển sang App Thu Thảo" title="Chuyển sang App Thu Thảo — kéo để dời vị trí"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>App Thu Thảo</span></button>
 <button class="scroll-btn" id="scrollUp" type="button" aria-label="Cuộn lên một màn hình" title="Cuộn lên — kéo để dời vị trí">↑</button>
 <button class="scroll-btn" id="scrollDown" type="button" aria-label="Cuộn xuống một màn hình" title="Cuộn xuống — kéo để dời vị trí">↓</button>
 </div>
@@ -1207,7 +1225,6 @@ body.has-cart .bv-web .call-fab{right:84px}
 
 <!-- ===== App: giao diện như App mẫu, dịch vụ giữ nguyên của Bảo Việt Thu Thảo ===== -->
 <div class="app-overlay" id="appOverlay" role="dialog" aria-modal="true" aria-label="App Bảo Việt Thu Thảo" hidden>
-  <button class="app-close" id="appClose" type="button" aria-label="Đóng App">✕</button>
       <div class="phone" aria-label="Mô phỏng App Bảo Việt Thu Thảo">
         <div class="screen">
           <div class="app-head">
@@ -1285,7 +1302,7 @@ body.has-cart .bv-web .call-fab{right:84px}
 
 <script>
 /* Tự nhận biết thiết bị khi mở trang: điện thoại vào thẳng App, máy tính giữ giao diện Web.
-   Chỉ chạy lúc tải trang — khách bấm Web hoặc ✕ trong App thì ở lại Web, không tự mở lại.
+   Chỉ chạy lúc tải trang — khách bấm nút Web dưới App thì ở lại Web, không tự mở lại.
    Link có sẵn #mục (chia sẻ thẳng tới một phần của Web) thì tôn trọng link, không chặn bằng App. */
 (function(){
   var isPhone=window.matchMedia('(max-width:767px)').matches
@@ -1293,13 +1310,10 @@ body.has-cart .bv-web .call-fab{right:84px}
   if(isPhone&&!window.location.hash){
     document.getElementById('appOverlay').hidden=false;
     document.body.classList.add('app-open');
+    document.body.classList.add('app-view');
   }
 })();
 </script>
-<button class="app-fab" id="appFab" type="button" aria-haspopup="dialog" aria-label="Mở App Bảo Việt Thu Thảo">
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
-  <span>App Thu Thảo</span>
-</button>
 <button class="cart-fab" id="cartFab" type="button" hidden aria-haspopup="dialog" aria-label="Giỏ hàng Chốt gói — 0 gói đã chọn" title="Chốt gói">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20.5" r="1.4"/><circle cx="18.5" cy="20.5" r="1.4"/><path d="M2.5 3.5h2.2l2.5 12.1a1.8 1.8 0 0 0 1.8 1.4h8.4a1.8 1.8 0 0 0 1.8-1.4L21 7H6"/></svg>
   <span class="chot-badge empty" aria-live="polite" aria-label="Số gói đã chọn">0</span>
@@ -1964,11 +1978,15 @@ document.getElementById("year").textContent=new Date().getFullYear();
   if(!nav)return;
   var suppressClick=false;
   function step(dir){
-    if(suppressClick)return;
     var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var behavior=reduce?"auto":"smooth";
     var cart=document.getElementById("cartPage");
     var app=document.getElementById("appOverlay");
+    var im=document.getElementById("imOverlay");
+    if(im&&im.classList.contains("open")){
+      var panel=im.querySelector(".im-panel");
+      if(panel){panel.scrollBy({top:dir*Math.round(panel.clientHeight*0.85),behavior:behavior});return;}
+    }
     if(cart&&!cart.hidden){cart.scrollBy({top:dir*Math.round(cart.clientHeight*0.85),behavior:behavior});return;}
     if(app&&!app.hidden){
       var body=app.querySelector(".app-body");
@@ -1976,12 +1994,75 @@ document.getElementById("year").textContent=new Date().getFullYear();
     }
     window.scrollBy({top:dir*Math.round(window.innerHeight*0.85),behavior:behavior});
   }
-  document.getElementById("scrollUp").addEventListener("click",function(){step(-1);});
-  document.getElementById("scrollDown").addEventListener("click",function(){step(1);});
-  var dragging=false,moved=false,startX=0,startY=0,baseLeft=0,baseTop=0;
+  document.getElementById("scrollUp").addEventListener("click",function(){if(!suppressClick)step(-1);});
+  document.getElementById("scrollDown").addEventListener("click",function(){if(!suppressClick)step(1);});
+  /* Vị trí chuẩn của cụm nút trên Web (thu gọn vừa một ngón tay):
+     đưa hẳn ra ngoài, cách biên phải 12px, hiện trọn cả nút để bấm —
+     không dời sâu vào biên, không bị cắt mất nửa nút.
+     Mở App thì cả cụm ẩn hẳn (không còn ↑↓ ngoài khung App) và giữ
+     nguyên vị trí trên Web, nên về Web là hiện lại đúng chỗ cũ,
+     kể cả chỗ người dùng đã kéo dời tay. */
+  var appEl=document.getElementById("appOverlay");
+  var docked=false,movedInApp=false,movedOnWeb=false,savedWebPos=null;
+  function place(left,top,animate){
+    var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(animate&&!reduce){
+      var r=nav.getBoundingClientRect();
+      nav.style.left=r.left+"px";nav.style.top=r.top+"px";nav.style.right="auto";nav.style.bottom="auto";
+      void nav.offsetWidth;
+      nav.classList.add("docking");
+      setTimeout(function(){nav.classList.remove("docking");},300);
+    }
+    nav.style.left=left+"px";nav.style.top=top+"px";
+    nav.style.right="auto";nav.style.bottom="auto";
+  }
+  function alignWeb(animate){
+    if(docked||movedOnWeb)return;
+    var nr=nav.getBoundingClientRect();
+    if(!nr.width)return;
+    var left=window.innerWidth-nr.width-12;
+    var top=Math.round(window.innerHeight*0.44);
+    top=Math.max(8,Math.min(top,window.innerHeight-nr.height-8));
+    place(left,top,animate);
+  }
+  function dockToApp(){
+    if(!appEl||appEl.hidden)return;
+    /* Trong App cụm nút ẩn hẳn nên không dời đi đâu cả: chỉ nhớ vị trí
+       trên Web để lúc về Web hiện lại đúng chỗ cũ. */
+    if(!docked)savedWebPos={left:nav.style.left,top:nav.style.top,right:nav.style.right,bottom:nav.style.bottom};
+    docked=true;movedInApp=false;
+  }
+  function undockFromApp(){
+    if(!docked)return;
+    docked=false;movedInApp=false;
+    if(movedOnWeb&&savedWebPos){
+      nav.style.left=savedWebPos.left;nav.style.top=savedWebPos.top;
+      nav.style.right=savedWebPos.right;nav.style.bottom=savedWebPos.bottom;
+    }else{
+      alignWeb(true);
+    }
+    savedWebPos=null;
+  }
+  if(appEl&&window.MutationObserver){
+    new MutationObserver(function(){
+      if(appEl.hidden)undockFromApp();else dockToApp(true);
+    }).observe(appEl,{attributes:true,attributeFilter:["hidden"]});
+  }
+  function settle(){
+    if(appEl&&!appEl.hidden){if(!movedInApp)dockToApp(false);}
+    else alignWeb(false);
+  }
+  settle();
+  if(window.requestAnimationFrame)requestAnimationFrame(settle);
+  window.addEventListener("load",settle);
+  /* Bấm là cuộn ngay ở pointerup, rồi chặn click theo sau để không cuộn
+     hai lần. Trước đây bắt pointer capture ngay khi chạm xuống nên click
+     bị chuyển sang khung chứa, nút bấm không ăn. Giờ chỉ bắt capture khi
+     đã kéo quá ngưỡng — bấm thường không bị nuốt nữa, kéo dời vẫn được. */
+  var dragging=false,moved=false,startX=0,startY=0,baseLeft=0,baseTop=0,downBtn=null,captured=false;
   function clampPos(left,top){
     var r=nav.getBoundingClientRect();
-    left=Math.max(6,Math.min(left,window.innerWidth-r.width-6));
+    left=Math.max(0,Math.min(left,window.innerWidth-r.width));
     top=Math.max(6,Math.min(top,window.innerHeight-r.height-6));
     nav.style.left=left+"px";nav.style.top=top+"px";
     nav.style.right="auto";nav.style.bottom="auto";
@@ -1989,21 +2070,35 @@ document.getElementById("year").textContent=new Date().getFullYear();
   nav.addEventListener("pointerdown",function(e){
     if(e.button!==undefined&&e.button!==0)return;
     var r=nav.getBoundingClientRect();
-    dragging=true;moved=false;startX=e.clientX;startY=e.clientY;baseLeft=r.left;baseTop=r.top;
-    try{nav.setPointerCapture(e.pointerId);}catch(err){}
+    dragging=true;moved=false;captured=false;
+    startX=e.clientX;startY=e.clientY;baseLeft=r.left;baseTop=r.top;
+    downBtn=e.target.closest?e.target.closest(".scroll-btn"):null;
   });
   nav.addEventListener("pointermove",function(e){
     if(!dragging)return;
     var dx=e.clientX-startX,dy=e.clientY-startY;
     if(!moved&&Math.hypot(dx,dy)<7)return;
-    moved=true;nav.classList.add("dragging");
+    if(!moved){
+      moved=true;nav.classList.add("dragging");
+      if(docked)movedInApp=true;else movedOnWeb=true;
+      try{nav.setPointerCapture(e.pointerId);captured=true;}catch(err){}
+    }
     clampPos(baseLeft+dx,baseTop+dy);
     e.preventDefault();
   });
-  function endDrag(){
+  function endDrag(e){
     if(!dragging)return;
     dragging=false;nav.classList.remove("dragging");
-    if(moved){suppressClick=true;setTimeout(function(){suppressClick=false;},350);}
+    if(moved){
+      suppressClick=true;setTimeout(function(){suppressClick=false;},350);
+    }else if(e&&e.type==="pointerup"&&downBtn){
+      var upBtn=e.target.closest?e.target.closest(".scroll-btn"):null;
+      if(upBtn===downBtn){
+        step(downBtn.id==="scrollUp"?-1:1);
+        suppressClick=true;setTimeout(function(){suppressClick=false;},350);
+      }
+    }
+    downBtn=null;
   }
   nav.addEventListener("pointerup",endDrag);
   nav.addEventListener("pointercancel",endDrag);
@@ -2011,7 +2106,9 @@ document.getElementById("year").textContent=new Date().getFullYear();
     if(suppressClick){e.preventDefault();e.stopPropagation();}
   },true);
   window.addEventListener("resize",function(){
-    if(nav.style.left){var r=nav.getBoundingClientRect();clampPos(r.left,r.top);}
+    if(docked){if(!movedInApp)dockToApp(false);else{var r=nav.getBoundingClientRect();clampPos(r.left,r.top);}return;}
+    if(!movedOnWeb){alignWeb(false);return;}
+    if(nav.style.left){var r2=nav.getBoundingClientRect();clampPos(r2.left,r2.top);}
   });
 })();
 </script>
@@ -2312,16 +2409,17 @@ document.querySelectorAll('.app-nav button').forEach(function(btn){
   });
 });
 
-/* Separate App overlay: side tab opens it, links inside close it first */
+/* Separate App overlay: điện thoại tự vào App khi mở trang, links inside close it first */
 var appOverlay=document.getElementById('appOverlay');
-function openApp(){appOverlay.hidden=false;document.body.classList.add('app-open');document.getElementById('appClose').focus();}
+function openApp(){appOverlay.hidden=false;document.body.classList.add('app-open');document.body.classList.add('app-view');document.getElementById('burger').focus();}
 function closeApp(){
   var cp=document.getElementById('cartPage');
   if(cp&&!cp.hidden&&cp.classList.contains('in-app')&&typeof closeCart==='function')closeCart();
-  appOverlay.hidden=true;document.body.classList.remove('app-open');
+  appOverlay.hidden=true;document.body.classList.remove('app-open');document.body.classList.remove('app-view');
 }
-document.getElementById('appFab').addEventListener('click',openApp);
-document.getElementById('appClose').addEventListener('click',closeApp);
+/* Về Web bằng nút Web ở thanh dưới trong App — không dùng nút ✕ góc phải trên */
+/* Nút dọc "App Thu Thảo" trên Web, nằm ngay trên nút trượt lên: bấm là chuyển sang App */
+document.getElementById('appSwitchBtn').addEventListener('click',openApp);
 appOverlay.addEventListener('click',function(e){if(e.target===appOverlay)closeApp();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!appOverlay.hidden&&document.getElementById('cartPage').hidden)closeApp();});
 appOverlay.addEventListener('click',function(e){
