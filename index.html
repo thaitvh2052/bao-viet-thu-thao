@@ -131,6 +131,43 @@ input.valid{border-color:#1e9e57!important;box-shadow:0 0 0 4px rgba(30,158,87,.
 /* Không có nút ✕ góc phải trên: muốn về Web thì bấm nút Web ở thanh dưới trong App */
 body.app-open{overflow:hidden}
 
+/* ===== APP Bảo Việt Thu Thảo — bộ icon bảo hiểm mới (xanh dương · vàng kim),
+   chỉ áp trong khung App, trang Web không đổi ===== */
+.app-overlay{background:linear-gradient(160deg,#dcebf7,#eef4fa 55%,#fdf3d8)}
+.app-overlay .screen{background:linear-gradient(180deg,#e8f1f9,#f4f8fc 40%)}
+.app-overlay .app-head{background:linear-gradient(140deg,#0472b5,#1a4a6e);padding:16px 15px 14px;position:relative}
+.app-overlay .app-head::after{content:"";position:absolute;left:15px;right:15px;bottom:0;height:3px;border-radius:3px;background:linear-gradient(90deg,#e9b44c,rgba(233,180,76,0))}
+.app-overlay .app-head img{border:2.5px solid #e9b44c;border-radius:16px}
+.app-overlay .burger{border-radius:14px;background:rgba(255,255,255,.2)}
+.app-overlay .app-menu{background:#143d5f;padding:10px}
+.app-overlay .app-menu a{border-radius:13px;padding:12px 14px}
+.app-overlay .app-body{padding:15px 14px}
+.app-overlay .app-grid{gap:11px}
+.app-overlay .app-grid button{background:#fff;border:1px solid #e1ecf5;border-radius:20px;gap:10px;padding:10px 6px;font-size:14.5px;line-height:1.3;color:#14263d;box-shadow:0 6px 16px rgba(18,48,86,.07);transition:transform .16s,box-shadow .16s,border-color .16s}
+.app-overlay .app-grid button:hover{border-color:#bcd7ee;color:#1a4a6e;box-shadow:0 10px 22px rgba(18,48,86,.13)}
+.app-overlay .app-grid button:active{transform:scale(.97)}
+.app-overlay .app-grid .ic{width:56px;height:56px;flex:0 0 56px;border-radius:16px;position:relative;color:#fff;box-shadow:0 10px 20px rgba(18,48,86,.30),inset 0 1.5px 0 rgba(255,255,255,.5),inset 0 -8px 14px rgba(0,0,0,.16)}
+.app-overlay .app-grid .ic::after{content:"";position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:#e9b44c}
+.app-overlay .app-grid .lb{max-width:100%}
+.app-overlay .app-card{border:1px solid #e1ecf5;border-radius:19px;padding:16px 15px;margin-bottom:12px;box-shadow:0 6px 16px rgba(18,48,86,.06)}
+.app-overlay .app-card b{color:#14263d;font-size:17px}
+.app-overlay .app-card .btn{border-radius:14px;padding:12px 18px;font-size:14.5px}
+.app-overlay .app-card-ic{width:48px;height:48px;flex:0 0 48px;border-radius:14px;display:grid;place-items:center;color:#fff;position:relative;margin-bottom:10px;background:linear-gradient(145deg,#0472b5,#1a4a6e);box-shadow:0 8px 16px rgba(18,48,86,.28),inset 0 1.5px 0 rgba(255,255,255,.5)}
+.app-overlay .app-card-ic::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:#e9b44c}
+.app-overlay .app-back-btn{border-radius:13px;border-color:#d7e5f1;color:#0472b5;padding:9px 16px}
+.app-overlay .app-calc{background:linear-gradient(140deg,#1a4a6e,#0472b5);border-radius:20px;padding:18px 15px;box-shadow:0 12px 26px rgba(18,48,86,.25)}
+.app-overlay .app-calc .sub{color:#d7e9f7}
+.app-overlay .app-calc .note{color:#c4ddef}
+.app-overlay .app-calc select,.app-overlay .app-calc input{border-radius:14px;border:0}
+.app-overlay .app-calc .btn{background:linear-gradient(140deg,#f0c35e,#e9b44c);color:#2a1e05;border-radius:15px;font-size:15.5px}
+.app-overlay .app-calc .btn:hover{background:linear-gradient(140deg,#f0c35e,#dfa92f);color:#2a1e05}
+.app-overlay .app-nav{border-top:1px solid #e1ecf5;padding:8px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.app-overlay .app-nav button{color:#7d92aa;border-radius:15px;padding:7px 0 6px;font-size:11.5px;gap:4px}
+.app-overlay .app-nav button.on{color:#1a4a6e;background:#e3f0fa}
+.app-overlay .app-nav svg{width:24px;height:24px}
+@media (prefers-reduced-motion:reduce){.app-overlay .app-grid button{transition:none}}
+
+
 
 /* Một nút Gọi: bấm vào hỏi Gọi hay Zalo */
 .contact-overlay{position:fixed;inset:0;z-index:300;background:#dbe9f5;display:flex;align-items:center;justify-content:center;padding:18px}
@@ -1271,7 +1308,7 @@ body.has-cart .bv-web .call-fab{right:84px}
                 <button class="btn btn-red" type="button" data-contact="app" style="display:flex;width:100%;padding:12px 18px;font-size:15px;margin-top:10px">☎ Gọi</button>
               </div>
               <div class="app-card" id="appLocationCard">
-                <div id="appLocationInitial"><b>Vị trí của tôi</b><p>Điểm phục vụ Bảo Việt gần anh/chị nhất — Thu Thảo hướng dẫn đường đi và thủ tục.</p><button class="btn btn-blue" type="button" id="appLocationBtn" style="display:flex;width:100%">◎ Vị trí của tôi</button></div>
+                <div id="appLocationInitial"><span class="app-card-ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.8s-6.4-5.4-6.4-10.4a6.4 6.4 0 0 1 12.8 0c0 5-6.4 10.4-6.4 10.4z"/><circle cx="12" cy="10.2" r="2.4"/></svg></span><b>Vị trí của tôi</b><p>Điểm phục vụ Bảo Việt gần anh/chị nhất — Thu Thảo hướng dẫn đường đi và thủ tục.</p><button class="btn btn-blue" type="button" id="appLocationBtn" style="display:flex;width:100%">◎ Vị trí của tôi</button></div>
                 <div id="appLocationResult" hidden>
                   <div class="app-loc-map" id="appLocationMap" role="img" aria-label="Bản đồ vị trí của anh/chị"></div>
                   <p class="app-loc-coords" id="appLocationCoords" aria-live="polite"></p>
@@ -1280,7 +1317,7 @@ body.has-cart .bv-web .call-fab{right:84px}
                   <button class="app-loc-retry" type="button" id="appLocationRetry">◎ Định vị lại</button>
                 </div>
               </div>
-              <div class="app-card"><b>Tính phí nhanh</b><p>Xem phí tham khảo trong vài giây, ngay trong App.</p><button class="btn btn-blue" type="button" data-app-go="calc">Tính phí ngay</button></div>
+              <div class="app-card"><span class="app-card-ic" style="background:linear-gradient(145deg,#f0c35e,#c99700)"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3.6" width="12" height="16.8" rx="2.4"/><path d="M9 7.4h6"/><path d="M9 11.6h.01M12 11.6h.01M15 11.6h.01M9 14.8h.01M12 14.8h.01M15 14.8h.01"/></svg></span><b>Tính phí nhanh</b><p>Xem phí tham khảo trong vài giây, ngay trong App.</p><button class="btn btn-blue" type="button" data-app-go="calc">Tính phí ngay</button></div>
             </div>
             <div class="app-page" data-page="me">
               <div class="app-card" style="text-align:center">
@@ -1289,7 +1326,7 @@ body.has-cart .bv-web .call-fab{right:84px}
                 <p>Chuyên viên tư vấn Bảo Việt<br>Đăng nhập bằng số điện thoại của anh/chị</p>
                 <button class="btn btn-green" type="button" data-app-go="consult">Yêu cầu tư vấn</button>
               </div>
-              <div class="app-card"><b>Giấy chứng nhận của tôi</b><p>Đơn đã mua sẽ hiện tại đây sau khi anh/chị đăng nhập.</p></div>
+              <div class="app-card"><span class="app-card-ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 3.6h6.4l4.2 4.2v11.4a1.6 1.6 0 0 1-1.6 1.6h-9a1.6 1.6 0 0 1-1.6-1.6V5.2a1.6 1.6 0 0 1 1.6-1.6z"/><path d="M13.4 3.8v4.4h4.2"/><path d="M9.2 12.4h5.6M9.2 15.8h5.6"/></svg></span><b>Giấy chứng nhận của tôi</b><p>Đơn đã mua sẽ hiện tại đây sau khi anh/chị đăng nhập.</p></div>
             </div>
             <div class="app-page" data-page="calc">
               <button class="app-back-btn" id="appCalcBack" type="button">‹ Quay lại</button>
@@ -1312,9 +1349,9 @@ body.has-cart .bv-web .call-fab{right:84px}
             </div>
           </div>
           <nav class="app-nav" aria-label="Menu App">
-            <button type="button" class="on" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Trang chủ</button>
-            <button type="button" data-go="products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Sản phẩm</button>
-            <button type="button" data-go="consult"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>Tư vấn</button>
+            <button type="button" class="on" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 11.2L12 4.4l7.8 6.8"/><path d="M6.2 9.6V19.8h11.6V9.6"/><path d="M10.1 19.8v-4.9h3.8v4.9"/></svg>Trang chủ</button>
+            <button type="button" data-go="products"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="4.2" width="6.8" height="6.8" rx="2"/><rect x="13" y="4.2" width="6.8" height="6.8" rx="2"/><rect x="4.2" y="13" width="6.8" height="6.8" rx="2"/><rect x="13" y="13" width="6.8" height="6.8" rx="2"/></svg>Sản phẩm</button>
+            <button type="button" data-go="consult"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.4h13.6A1.6 1.6 0 0 1 20.4 6v8.2a1.6 1.6 0 0 1-1.6 1.6H9.4l-4.6 3.8V6a1.6 1.6 0 0 1 .4-1.6z"/><path d="M8.2 9.4h.01M12 9.4h.01M15.8 9.4h.01"/></svg>Tư vấn</button>
             <button type="button" data-go="web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></svg>Web</button>
           </nav>
           <button class="cart-fab app-cart" id="appCartFab" type="button" hidden aria-haspopup="dialog" aria-label="Giỏ hàng Chốt gói — 0 gói đã chọn">
@@ -2207,13 +2244,13 @@ window.BVDrive = (function(){
    Danh sách dịch vụ lấy thẳng từ GROUPS của trang web gốc (cùng tên nhóm,
    cùng mô tả, cùng hình, cùng các gói và link chi tiết của người ta) ===== */
 var APP_TILE_STYLE=[
- {color:"#0d9b8a",icon:'<path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7Z"/>'},
- {color:"#004b93",icon:'<path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M12 8v6M9 11h6"/>'},
- {color:"#3a4652",icon:'<path d="M5 16 6.5 9.5A2 2 0 0 1 8.5 8h7a2 2 0 0 1 2 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1"/><circle cx="7.5" cy="20" r="1.6"/><circle cx="16.5" cy="20" r="1.6"/>'},
- {color:"#1789c9",icon:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/>'},
- {color:"#7a3ea1",icon:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.8-3.4 2.8-5 5.5-5s4.7 1.6 5.5 5"/><circle cx="17" cy="9.5" r="2.6"/><path d="M15.5 15.2c2.3.2 4 1.7 4.7 4.8"/>'},
- {color:"#c99700",icon:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>'},
- {color:"#00a651",icon:'<path d="M12 3l8 3v5c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="m9 12 2 2 4-4"/>'}
+ {color:"linear-gradient(145deg,#0472b5,#1a4a6e)",icon:'<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M12 8.2v7.6M8.2 12h7.6"/>'},
+ {color:"linear-gradient(145deg,#0472b5,#1a4a6e)",icon:'<path d="M5.2 15.8v-2.4A6.9 6.9 0 0 1 10 6.9V5.2h4v1.7a6.9 6.9 0 0 1 4.8 6.5v2.4"/><path d="M3.6 15.8h16.8v2.7H3.6z"/>'},
+ {color:"linear-gradient(145deg,#0472b5,#1a4a6e)",icon:'<path d="M4.2 15.4L5.8 9.9A2 2 0 0 1 7.7 8.5h8.6a2 2 0 0 1 1.9 1.4l1.6 5.5"/><path d="M3.6 15.4h16.8v3.9h-2.7M3.6 19.3h2.7M9.9 19.3h4.2"/><circle cx="8" cy="19.3" r="1.7"/><circle cx="16" cy="19.3" r="1.7"/><path d="M5.9 12.2h12.2"/>'},
+ {color:"linear-gradient(145deg,#0472b5,#1a4a6e)",icon:'<path d="M3.6 11.4L20.4 4.2l-4.7 15.6-3.3-6.6-8.8-1.8z"/><path d="M12.4 13.2l8-9"/>'},
+ {color:"linear-gradient(145deg,#0472b5,#1a4a6e)",icon:'<circle cx="9" cy="8" r="3.1"/><path d="M3.6 19.8c.6-3.1 2.6-4.7 5.4-4.7s4.8 1.6 5.4 4.7"/><circle cx="17.1" cy="9.6" r="2.3"/><path d="M15.9 15.3c2.3-.3 4 1.2 4.5 4"/>'},
+ {color:"linear-gradient(145deg,#0472b5,#1a4a6e)",icon:'<path d="M5.2 20.6V5.6A1.6 1.6 0 0 1 6.8 4h6.4a1.6 1.6 0 0 1 1.6 1.6v15"/><path d="M14.8 10.2h2.8a1.6 1.6 0 0 1 1.6 1.6v8.8"/><path d="M3.4 20.6h17.2"/><path d="M8.2 8h1.8M8.2 11.4h1.8M8.2 14.8h1.8M16.6 14.6h.01M16.6 17.6h.01"/>'},
+ {color:"linear-gradient(145deg,#0472b5,#1a4a6e)",icon:'<path d="M12 3.2l6.8 2.7v5.1c0 4.5-2.8 7.9-6.8 9.8-4-1.9-6.8-5.3-6.8-9.8V5.9L12 3.2z"/><path d="M9.1 11.7l2 2 3.9-4.1"/>'}
 ];
 var SERVICES=GROUPS.map(function(g,i){
   var st=APP_TILE_STYLE[i%APP_TILE_STYLE.length];
@@ -2224,13 +2261,13 @@ function iconSvg(s,size){return '<svg width="'+size+'" height="'+size+'" viewBox
 var appGrid=document.getElementById('appGrid');
 SERVICES.forEach(function(s,i){
   var b=document.createElement('button');b.type='button';
-  b.innerHTML='<span class="ic" style="background:'+s.color+'">'+iconSvg(s,26)+'</span>'+s.name;
+  b.innerHTML='<span class="ic" style="background:'+s.color+'">'+iconSvg(s,31)+'</span><span class="lb">'+s.name+'</span>';
   b.addEventListener('click',function(){showAppProduct(i);});
   appGrid.appendChild(b);
 });
 /* Ô cuối trang chủ App: Tính phí nhanh bảo hiểm vật chất xe ô tô */
 var calcTile=document.createElement('button');calcTile.type='button';
-calcTile.innerHTML='<span class="ic" style="background:#006b36"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg></span>Tính phí nhanh';
+calcTile.innerHTML='<span class="ic" style="background:linear-gradient(145deg,#f0c35e,#c99700)"><svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3.6" width="12" height="16.8" rx="2.4"/><path d="M9 7.4h6"/><path d="M9 11.6h.01M12 11.6h.01M15 11.6h.01M9 14.8h.01M12 14.8h.01M15 14.8h.01M9 18h.01M12 18h.01M15 18h.01"/></svg></span><span class="lb">Tính phí nhanh</span>';
 calcTile.addEventListener('click',function(){showAppPage('calc');});
 appGrid.appendChild(calcTile);
 
